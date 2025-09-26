@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicTrends - Analyze Global Music Trends</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        :root {
+            --primary: #1DB954;
+            --secondary: #161419;
+            --accent: #8E44AD;
+            --light-bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+            --text-light: #777777;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(to right, var(--secondary), #2d2d2d);
+            color: white;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80') center/cover no-repeat;
+            color: white;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #17a84a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+            padding: 40px 0;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.2rem;
+            color: var(--secondary);
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            height: 250px;
+            margin: 20px 0;
+        }
+
+        /* Insights Section */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .insight-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .insight-img {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .insight-content {
+            padding: 20px;
+        }
+
+        .insight-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .contact-form {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-music"></i>
+                    <span>MusicTrends</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-section="home">Home</a></li>
+                        <li><a href="#" class="nav-link" data-section="dashboard">Dashboard</a></li>
+                        <li><a href="#" class="nav-link" data-section="insights">Insights</a></li>
+                        <li><a href="#" class="nav-link" data-section="predictions">Predictions</a></li>
+                        <li><a href="#" class="nav-link" data-section="about">About</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="section active">
+        <div class="hero">
+            <div class="container">
+                <h1>Explore Global Music Trends</h1>
+                <p>Interactive dashboards, artist & song trends, and forecasted shifts in music listening behavior across regions and platforms.</p>
+                <a href="#" class="btn open-dashboard">Open Dashboard</a>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="dashboard">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-globe-americas"></i> Global Overview</h3>
+                    <p>Explore music trends from around the world with our interactive charts and analytics.</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-chart-line"></i> 3M+ Songs Analyzed</h3>
+                    <p>Our database includes over 3 million songs from various genres and regions.</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-binoculars"></i> Future Predictions</h3>
+                    <p>Using AI and machine learning to predict upcoming music trends and artist growth.</p>
+                </div>
+            </div>
+
+            <div class="featured-insight">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-lightbulb"></i> Featured Insight</h3>
+                    <p>Hip-Hop overtook Rock as the most popular genre globally in 2020. Regional shifts & short-form videos played a major role in this transition.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section">
+        <div class="container">
+            <h2 class="section-title">Music Trends Dashboard</h2>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-region="global">Global</button>
+                <button class="tab-btn" data-region="us">United States</button>
+                <button class="tab-btn" data-region="uk">United Kingdom</button>
+                <button class="tab-btn" data-region="india">India</button>
+            </div>
+            
+            <div class="dashboard">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-chart-pie"></i> Genre Popularity</h3>
+                    <div class="chart-container">
+                        <canvas id="genreChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-users"></i> Trending Artists</h3>
+                    <div id="artistsList">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-history"></i> Popularity Over Time</h3>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Insights Section -->
+    <section id="insights" class="section">
+        <div class="container">
+            <h2 class="section-title">Insights & Stories</h2>
+            
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-img" style="background-image: url('https://images.unsplash.com/photo-1511735111819-9a3f7709049c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="insight-content">
+                        <h3 class="insight-title">Hip-Hop Overtakes Rock (2020)</h3>
+                        <p>Short-form video and global collaborations drove hip-hop growth worldwide, making it the dominant genre.</p>
+                        <a href="#" class="btn">Read more</a>
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <div class="insight-img" style="background-image: url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="insight-content">
+                        <h3 class="insight-title">Electronic Music Rising</h3>
+                        <p>Electronic shows consistent growth in streaming platforms, especially among younger audiences.</p>
+                        <a href="#" class="btn">Read more</a>
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <div class="insight-img" style="background-image: url('https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="insight-content">
+                        <h3 class="insight-title">Regional Music Goes Global</h3>
+                        <p>Indian and Latin music genres are seeing unprecedented global reach thanks to streaming platforms.</p>
+                        <a href="#" class="btn">Read more</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Predictions Section -->
+    <section id="predictions" class="section">
+        <div class="container">
+            <h2 class="section-title">Future Predictions</h2>
+            
+            <div class="dashboard">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-robot"></i> AI-Powered Forecast</h3>
+                    <p>Our machine learning models predict that Latin and K-Pop genres will see 25% growth in the next year.</p>
+                    <div class="chart-container">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-star"></i> Artists to Watch</h3>
+                    <ul id="artistsToWatch">
+                        <li>Amara (R&B/Pop fusion)</li>
+                        <li>Desi Beats (Hindi/Electronic blend)</li>
+                        <li>Eco Sound (Environmental themed music)</li>
+                        <li>Luna Azul (Latin Pop)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section">
+        <div class="container">
+            <h2 class="section-title">About & Contact</h2>
+            
+            <div class="about-content">
+                <div>
+                    <h3>About this project</h3>
+                    <p>This demo site shows how a music trend analysis website could be structured. It uses public APIs (Spotify, Last.fm) in production and periodic ETL jobs to build the dataset.</p>
+                    
+                    <h3>Data sources</h3>
+                    <ul>
+                        <li>Spotify API</li>
+                        <li>Last.fm</li>
+                        <li>Billboard / Chart data</li>
+                        <li>YouTube Music API</li>
+                    </ul>
+                </div>
+                
+                <div class="contact-form">
+                    <h3>Contact Us</h3>
+                    <form>
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" placeholder="Your name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" placeholder="Your email">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" placeholder="Your message"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>MusicTrends</h3>
+                    <p>Analyzing global music trends to help artists, labels, and fans understand the evolving music landscape.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Methodology</a></li>
+                        <li><a href="#">Sources</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Connect With Us</h3>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 MusicTrends. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation functionality
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active nav link
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show the corresponding section
+                const sectionId = this.getAttribute('data-section');
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // Open dashboard from hero button
+        document.querySelector('.open-dashboard').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-section="dashboard"]').classList.add('active');
+            
+            // Show the dashboard section
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('dashboard').classList.add('active');
+        });
+
+        // Region tabs functionality
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const region = this.getAttribute('data-region');
+                updateCharts(region);
+                updateArtists(region);
+            });
+        });
+
+        // Chart initialization and data
+        const genreChart = new Chart(
+            document.getElementById('genreChart'),
+            {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pop', 'Electronic', 'Rock'],
+                    datasets: [{
+                        data: [45, 30, 25],
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            }
+        );
+
+        const trendChart = new Chart(
+            document.getElementById('trendChart'),
+            {
+                type: 'line',
+                data: {
+                    labels: ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023'],
+                    datasets: [
+                        {
+                            label: 'Pop',
+                            data: [65, 59, 60, 65, 70, 72, 75, 78],
+                            borderColor: '#FF6384',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Electronic',
+                            data: [28, 30, 35, 40, 45, 50, 52, 55],
+                            borderColor: '#36A2EB',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Rock',
+                            data: [45, 42, 40, 38, 35, 32, 30, 28],
+                            borderColor: '#FFCE56',
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 20,
+                            max: 80
+                        }
+                    }
+                }
+            }
+        );
+
+        const predictionChart = new Chart(
+            document.getElementById('predictionChart'),
+            {
+                type: 'bar',
+                data: {
+                    labels: ['Pop', 'Hip-Hop', 'Electronic', 'Latin', 'K-Pop', 'Regional'],
+                    datasets: [{
+                        label: 'Projected Growth (%)',
+                        data: [15, 18, 20, 25, 25, 22],
+                        backgroundColor: [
+                            '#FF6384', '#4BC0C0', '#36A2EB', '#FFCE56', '#9966FF', '#FF9F40'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            }
+        );
+
+        // Update charts based on region
+        function updateCharts(region) {
+            if (region === 'global') {
+                genreChart.data.labels = ['Pop', 'Electronic', 'Rock'];
+                genreChart.data.datasets[0].data = [45, 30, 25];
+                genreChart.data.datasets[0].backgroundColor = ['#FF6384', '#36A2EB', '#FFCE56'];
+            } else if (region === 'us') {
+                genreChart.data.labels = ['Pop', 'Hip-Hop', 'Country'];
+                genreChart.data.datasets[0].data = [35, 40, 25];
+                genreChart.data.datasets[0].backgroundColor = ['#FF6384', '#4BC0C0', '#FF9F40'];
+            } else if (region === 'uk') {
+                genreChart.data.labels = ['Pop', 'Electronic', 'Rock'];
+                genreChart.data.datasets[0].data = [40, 35, 25];
+                genreChart.data.datasets[0].backgroundColor = ['#FF6384', '#9966FF', '#FFCD56'];
+            } else if (region === 'india') {
+                genreChart.data.labels = ['Hindi', 'Tamil', 'Telugu', 'Punjabi', 'Marathi'];
+                genreChart.data.datasets[0].data = [40, 20, 15, 15, 10];
+                genreChart.data.datasets[0].backgroundColor = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'];
+            }
+            
+            genreChart.update();
+        }
+
+        // Update artists based on region
+        function updateArtists(region) {
+            const artistsList = document.getElementById('artistsList');
+            artistsList.innerHTML = '';
+            
+            let artists = [];
+            
+            if (region === 'global') {
+                artists = [
+                    { name: 'The Weeknd', song: 'Blinding Lights', streams: '3.4B' },
+                    { name: 'Gracie Abrams', song: 'I miss you, I\'m sorry', streams: '500M' },
+                    { name: 'Bruno Mars', song: 'That\'s What I Like', streams: '1.7B' },
+                    { name: 'Olivia Rodrigo', song: 'drivers license', streams: '1.5B' },
+                    { name: 'Travis Scott', song: 'SICKO MODE', streams: '1.8B' }
+                ];
+            } else if (region === 'us') {
+                artists = [
+                    { name: 'Taylor Swift', song: 'Anti-Hero', streams: '800M' },
+                    { name: 'Drake', song: 'God\'s Plan', streams: '1.9B' },
+                    { name: 'Morgan Wallen', song: 'Last Night', streams: '600M' },
+                    { name: 'Olivia Rodrigo', song: 'vampire', streams: '700M' },
+                    { name: 'SZA', song: 'Kill Bill', streams: '900M' }
+                ];
+            } else if (region === 'uk') {
+                artists = [
+                    { name: 'Ed Sheeran', song: 'Shape of You', streams: '3.5B' },
+                    { name: 'Harry Styles', song: 'As It Was', streams: '1.6B' },
+                    { name: 'Dua Lipa', song: 'Don\'t Start Now', streams: '1.8B' },
+                    { name: 'Dave', song: 'Location', streams: '400M' },
+                    { name: 'Lewis Capaldi', song: 'Someone You Loved', streams: '2.1B' }
+                ];
+            } else if (region === 'india') {
+                artists = [
+                    { name: 'Arijit Singh', song: 'Tum Hi Ho', streams: '1.2B' },
+                    { name: 'Aatif Aslam', song: 'Tajdar-e-Haram', streams: '800M' },
+                    { name: 'KK', song: 'Tujhe Bhula Diya', streams: '600M' },
+                    { name: 'Shreya Ghoshal', song: 'Teri Meri', streams: '500M' },
+                    { name: 'Darshan Raval', song: 'Tera Zikr', streams: '400M' }
+                ];
+            }
+            
+            artists.forEach((artist, index) => {
+                const artistElement = document.createElement('div');
+                artistElement.classList.add('artist');
+                artistElement.innerHTML = `
+                    <p><strong>${index + 1}. ${artist.name}</strong></p>
+                    <p>"${artist.song}" - ${artist.streams} streams</p>
+                    ${index < artists.length - 1 ? '<hr>' : ''}
+                `;
+                artistsList.appendChild(artistElement);
+            });
+        }
+
+        // Initialize with global data
+        updateArtists('global');
+    </script>
+</body>
+</html>
